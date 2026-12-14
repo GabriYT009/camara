@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Portal escolar{% endblock %} · aula.</title>
+  <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'dashboard:overview' %}" aria-label="aula, inicio">
+        <span class="brand-mark">▱</span><span>aula<span class="brand-dot">.</span></span>
+      </a>
+      <div class="school-switch">
+        <span>Escuela Juan Fernández León</span>
+        <small>Gestión escolar</small>
+      </div>
+      <div class="nav-label">SISTEMA ESCOLAR</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a class="nav-item {% if request.resolver_match.url_name == 'overview' %}active{% endif %}" href="{% url 'dashboard:overview' %}"><span>▦</span>Resumen</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'students' or 'student_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard:students' %}"><span>♙</span>Alumnos</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'representatives' or 'representative_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard:representatives' %}"><span>♧</span>Representantes</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'teachers' or 'teacher_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard:teachers' %}"><span>♙</span>Docentes</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'sections' or 'section_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'dashboard:sections' %}"><span>▤</span>Secciones</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'attendance' %}active{% endif %}" href="{% url 'dashboard:attendance' %}"><span>✓</span>Asistencia</a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="tip-card">
+        <span class="tip-icon">♧</span>
+        <strong>Información protegida</strong>
+        <p>Acceso disponible solo para personal autorizado.</p>
+      </div>
+      <div class="profile">
+        <span class="avatar">{{ request.user.username|slice:":1"|upper }}</span>
+        <span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Personal escolar</small></span>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button class="logout-button" type="submit">Salir</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>♧</span><span>Juan Fernández de León</span><b>/</b><strong>{% block breadcrumb %}Resumen{% endblock %}</strong></div>
+        <div class="topbar-actions"><span class="school-year">{% now "Y" %}</span></div>
+      </header>
+      <div class="dashboard">
+        {% if messages %}
+          <div class="messages" role="status">
+            {% for message in messages %}<div class="message message-{{ message.tags }}">{{ message }}</div>{% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+        <footer class="page-footer"><span>Datos escolares · acceso protegido</span><span>aula. · Gestión escolar</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

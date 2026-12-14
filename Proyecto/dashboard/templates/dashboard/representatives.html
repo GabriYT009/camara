@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Representantes{% endblock %}
+{% block breadcrumb %}Representantes{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><h1>Representantes</h1><p>Contactos asociados a los alumnos matriculados.</p></div>
+    <a class="primary-button" href="{% url 'dashboard:representative_create' %}">Registrar representante</a>
+  </section>
+  <section class="panel course-panel content-panel">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Cédula</th><th>Nombre</th><th>Parentesco</th><th>Alumnos asociados</th><th></th></tr></thead>
+        <tbody>
+          {% for representative in representatives %}
+            <tr>
+              <td>{{ representative.cedula_representante }}</td>
+              <td><strong>{{ representative.nombre_apellido }}</strong></td>
+              <td>{{ representative.get_parentesco_display|default:"—" }}</td>
+              <td>{{ representative.student_count }}</td>
+              <td><a class="row-arrow" href="{% url 'dashboard:representative_update' representative.pk %}" aria-label="Editar {{ representative }}">›</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="5">Todavía no hay representantes registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
