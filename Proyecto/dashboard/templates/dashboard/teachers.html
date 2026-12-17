@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Docentes{% endblock %}
+{% block breadcrumb %}Docentes{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><h1>Docentes</h1><p>Personal responsable de las secciones escolares.</p></div>
+    <div class="teacher-actions">
+      <a class="secondary-button" href="{% url 'dashboard:specialist_teacher_create' %}">Registrar especialista</a>
+      <a class="primary-button" href="{% url 'dashboard:teacher_create' %}">Registrar docente</a>
+    </div>
+  </section>
+  <section class="panel course-panel content-panel">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Cédula</th><th>Nombre y apellido</th><th>Tipo</th><th>Especialidad</th><th>Secciones asignadas</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for teacher in teachers %}
+            <tr>
+              <td>{{ teacher.cedula_docente }}</td>
+              <td><strong>{{ teacher.nombre_apellido }}</strong></td>
+              <td>{% if teacher.es_especialista %}<span class="status status-pending">Especialista</span>{% else %}<span class="status status-ok">Docente regular</span>{% endif %}</td>
+              <td>{{ teacher.especialidad|default:"—" }}</td>
+              <td>{{ teacher.section_count }}</td>
+              <td>{% if teacher.estado %}<span class="status status-ok">Activo</span>{% else %}<span class="status status-attention">Inactivo</span>{% endif %}</td>
+              <td>
+                {% if teacher.es_especialista %}
+                  <a class="row-arrow" href="{% url 'dashboard:specialist_teacher_update' teacher.pk %}" aria-label="Editar {{ teacher }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L8 20H4v-4l10.5-10.5zm2-2a1.8 1.8 0 012.5 0l1.5 1.5a1.8 1.8 0 010 2.5l-1.5 1.5-4-4 1.5-1.5z"/></svg></a>
+                {% else %}
+                  <a class="row-arrow" href="{% url 'dashboard:teacher_update' teacher.pk %}" aria-label="Editar {{ teacher }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L8 20H4v-4l10.5-10.5zm2-2a1.8 1.8 0 012.5 0l1.5 1.5a1.8 1.8 0 010 2.5l-1.5 1.5-4-4 1.5-1.5z"/></svg></a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="7">Todavía no hay docentes. Registra uno para poder crear secciones.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · aula.</title>
+  <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <a class="brand" href="{% url 'login' %}"><span class="brand-mark">▱</span><span>aula<span class="brand-dot">.</span></span></a>
+    <h1>Iniciar sesión</h1>
+    <p>Ingresa con tu cuenta de personal escolar.</p>
+    {% if form.errors %}<div class="message message-error">Usuario o contraseña incorrectos.</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <p><label for="{{ form.username.id_for_label }}">Usuario</label>{{ form.username }}</p>
+      <p><label for="{{ form.password.id_for_label }}">Contraseña</label>{{ form.password }}</p>
+      <button class="primary-button" type="submit">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>

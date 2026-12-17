@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ form_title }}{% endblock %}
+{% block breadcrumb %}{{ form_title }}{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><h1>{{ form_title }}</h1><p>Completa los campos requeridos para guardar el registro.</p></div>
+  </section>
+  <section class="panel content-panel form-panel">
+    <form method="post"{% if is_student_form %} data-representative-lookup-url="{% url 'dashboard:representative_lookup' %}"{% endif %}>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        {% if is_student_form and field.name == "cedula_representante" %}
+          <fieldset class="representative-fields">
+            <legend>Representante</legend>
+            <p class="representative-lookup-status" id="representative-lookup-status" role="status">Consulta la cédula para buscar un representante existente o completa sus datos para crear uno.</p>
+        {% endif %}
+        <p>
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+          {% if is_student_form and field.name == "cedula_representante" %}
+            <button class="secondary-button representative-lookup-button" type="button">Consultar cédula</button>
+          {% endif %}
+        </p>
+        {% if is_student_form and field.name == "parentesco" %}</fieldset>{% endif %}
+      {% endfor %}
+      <div class="form-actions">
+        <button class="primary-button" type="submit">Guardar</button>
+        <a class="secondary-button" href="{{ cancel_url }}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

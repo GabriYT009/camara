@@ -1,0 +1,120 @@
+{% extends "dashboard/base.html" %}
+{% load l10n %}
+{% block title %}Resumen general{% endblock %}
+{% block breadcrumb %}Resumen general{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <h1>Una mirada a tu escuela</h1>
+      <p>Indicadores calculados únicamente con los registros del sistema.</p>
+    </div>
+    <span class="period-badge">Periodo actual · {{ month_label }} {{ month_year }}</span>
+  </section>
+
+  <section class="metric-grid" aria-label="Indicadores escolares">
+    <article class="metric-card">
+      <div class="metric-label">Alumnos activos <span>♙</span></div>
+      <strong class="metric-value">{{ active_students }}</strong>
+      <small>Matrícula actual</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-label">Asistencia del periodo <span>▦</span></div>
+      {% if has_period_attendance %}
+        <strong class="metric-value">{{ period_attendance|floatformat:1 }}<em> %</em></strong>
+        <small>{{ period_present }} presentes de {{ period_recorded }} registros</small>
+      {% else %}
+        <strong class="metric-value metric-empty">Sin datos</strong>
+        <small>No hay asistencias registradas este mes</small>
+      {% endif %}
+    </article>
+    <article class="metric-card">
+      <div class="metric-label">Secciones <span>▤</span></div>
+      <strong class="metric-value">{{ section_count }}</strong>
+      <small>Grados y grupos registrados</small>
+    </article>
+    <article class="metric-card">
+      <div class="metric-label">Representantes <span>♧</span></div>
+      <strong class="metric-value">{{ representative_count }}</strong>
+      <small>Registrados en el sistema</small>
+    </article>
+  </section>
+
+  {% if has_period_attendance %}
+    <div class="alert-banner info-banner">
+      <span class="alert-symbol">i</span>
+      <span>La asistencia del periodo se calcula con {{ period_recorded }} registros individuales, no con datos de ejemplo.</span>
+      <a class="alert-link" href="{% url 'dashboard:attendance' %}">Tomar asistencia <span>→</span></a>
+    </div>
+  {% else %}
+    <div class="alert-banner">
+      <span class="alert-symbol">!</span>
+      <span>Aún no hay registros de asistencia para {{ month_label }}. Al marcarlos aparecerán aquí la evolución y los porcentajes reales.</span>
+      <a class="alert-link" href="{% url 'dashboard:attendance' %}">Registrar asistencia <span>→</span></a>
+    </div>
+  {% endif %}
+
+  <section class="chart-grid">
+    <article class="panel attendance-panel">
+      <div class="panel-heading">
+        <div><h2>¿Cómo evoluciona la asistencia?</h2><p>Porcentaje mensual de presentes entre registros</p></div>
+        <div class="chart-legend"><span><i class="legend-blue"></i>Asistencia registrada</span></div>
+      </div>
+      {% if has_attendance_history %}
+        <div class="line-chart" id="attendance-chart" aria-label="Gráfico de asistencia mensual"></div>
+        {{ attendance_month_values|json_script:"attendance-data" }}
+        {{ attendance_month_labels|json_script:"months-data" }}
+      {% else %}
+        <div class="chart-empty">El gráfico aparecerá cuando registres asistencias.</div>
+      {% endif %}
+      <div class="chart-footnote"><span>ⓘ</span> Se muestran los últimos siete meses con los datos disponibles.</div>
+    </article>
+    <article class="panel performance-panel">
+      <div class="panel-heading">
+        <div><h2>Asistencia por sección</h2><p>Porcentaje del periodo actual</p></div>
+      </div>
+      <div class="performance-list">
+        {% for item in section_stats %}
+          <div class="performance-row section-performance-row">
+            <span class="performance-name">{{ item.section.grado }} {{ item.section.seccion }}</span>
+            <span class="bar-track actual-bar-track"><i style="width:{% localize off %}{{ item.bar_percentage }}{% endlocalize %}%"></i></span>
+            <strong>{% if item.has_attendance %}{{ item.attendance_percentage|floatformat:1 }}%{% else %}S/D{% endif %}</strong>
+          </div>
+        {% empty %}
+          <p class="chart-empty">Registra secciones para comparar su asistencia.</p>
+        {% endfor %}
+      </div>
+      <div class="performance-legend"><span>S/D: sin registros en el periodo</span></div>
+    </article>
+  </section>
+
+  <section class="panel course-panel">
+    <div class="table-heading">
+      <div><h2>Detalle por sección</h2><p>{{ section_count }} sección{{ section_count|pluralize:"es" }} · {{ month_label }} {{ month_year }}</p></div>
+      <a class="all-courses-link" href="{% url 'dashboard:sections' %}">Ver secciones <span>↗</span></a>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Grado / sección</th><th>Docente</th><th>Alumnos activos</th><th>Registros de asistencia</th><th>Asistencia del periodo</th></tr></thead>
+        <tbody>
+          {% for item in section_stats %}
+            <tr>
+              <td><strong>{{ item.section.grado }} · {{ item.section.seccion }}</strong><small>{{ item.section.ano_escolar }}</small></td>
+              <td>{{ item.section.docente.nombre_apellido }}</td>
+              <td>{{ item.active_students }}</td>
+              <td>{{ item.recorded_attendance }} registro{{ item.recorded_attendance|pluralize }}</td>
+              <td>{% if item.has_attendance %}{{ item.attendance_percentage|floatformat:1 }} %{% else %}<span class="status status-pending">Sin registros</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="5">Todavía no hay secciones para mostrar.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="quick-links" aria-label="Acciones rápidas">
+    <a class="primary-button" href="{% url 'dashboard:student_create' %}">Registrar alumno</a>
+    <a class="secondary-button" href="{% url 'dashboard:section_create' %}">Crear sección</a>
+    <a class="secondary-button" href="{% url 'dashboard:attendance' %}">Tomar asistencia</a>
+  </section>
+{% endblock %}

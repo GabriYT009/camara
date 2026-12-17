@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Matrícula{% endblock %}
+{% block breadcrumb %}Alumnos{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><h1>Matrícula de alumnos</h1><p>Busca, consulta y actualiza los registros escolares.</p></div>
+    <a class="primary-button" href="{% url 'dashboard:student_create' %}">Registrar alumno</a>
+  </section>
+  <section class="panel course-panel content-panel">
+    <div class="table-heading">
+      <form class="search-form" method="get">
+        <label for="student-search">Buscar por nombre o cédula</label>
+        <input id="student-search" class="form-input" type="search" name="q" value="{{ query }}">
+        <button class="secondary-button" type="submit">Buscar</button>
+      </form>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Alumno</th><th>Cédula</th><th>Grado / sección</th><th>Representante</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td><strong>{{ student }}</strong></td>
+              <td>{{ student.cedula|default:"—" }}</td>
+              <td>{{ student.seccion.grado }} · {{ student.seccion.seccion }}</td>
+              <td>{{ student.representante.nombre_apellido }}</td>
+              <td>{% if student.estado %}<span class="status status-ok">Activo</span>{% else %}<span class="status status-attention">Inactivo</span>{% endif %}</td>
+              <td><a class="row-arrow" href="{% url 'dashboard:student_update' student.pk %}" aria-label="Editar {{ student }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L8 20H4v-4l10.5-10.5zm2-2a1.8 1.8 0 012.5 0l1.5 1.5a1.8 1.8 0 010 2.5l-1.5 1.5-4-4 1.5-1.5z"/></svg></a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="6">No hay alumnos que coincidan con la búsqueda.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

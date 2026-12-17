@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Secciones{% endblock %}
+{% block breadcrumb %}Secciones{% endblock %}
+{% block content %}
+  <section class="page-heading">
+    <div><h1>Secciones escolares</h1><p>Grados, turnos y docentes responsables.</p></div>
+    <a class="primary-button" href="{% url 'dashboard:section_create' %}">Crear sección</a>
+  </section>
+  <section class="panel course-panel content-panel">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Grado</th><th>Sección</th><th>Docente</th><th>Turno</th><th>Año escolar</th><th>Alumnos activos</th><th></th></tr></thead>
+        <tbody>
+          {% for section in sections %}
+            <tr>
+              <td>{{ section.grado }}</td>
+              <td><strong>{{ section.seccion }}</strong></td>
+              <td>{{ section.docente.nombre_apellido }}</td>
+              <td>{{ section.get_turno_display|default:"—" }}</td>
+              <td>{{ section.ano_escolar }}</td>
+              <td>{{ section.active_student_count }}</td>
+              <td><a class="row-arrow" href="{% url 'dashboard:section_update' section.pk %}" aria-label="Editar {{ section }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L8 20H4v-4l10.5-10.5zm2-2a1.8 1.8 0 012.5 0l1.5 1.5a1.8 1.8 0 010 2.5l-1.5 1.5-4-4 1.5-1.5z"/></svg></a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-row" colspan="7">Todavía no hay secciones. Registra primero un docente desde Administración.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
