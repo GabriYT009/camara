@@ -8,7 +8,12 @@ class StyledModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.widget.attrs["class"] = "form-input"
+            widget_class = (
+                "form-checkbox-list"
+                if isinstance(field.widget, forms.CheckboxSelectMultiple)
+                else "form-input"
+            )
+            field.widget.attrs["class"] = widget_class
 
 
 def _cedula_field(label, required=True):
@@ -170,7 +175,16 @@ class SpecialistTeacherForm(StyledModelForm):
 
     class Meta:
         model = Teacher
-        fields = ["cedula_docente", "nombre_apellido", "especialidad", "estado"]
+        fields = [
+            "cedula_docente",
+            "nombre_apellido",
+            "especialidad",
+            "secciones_especialista",
+            "estado",
+        ]
+        widgets = {
+            "secciones_especialista": forms.CheckboxSelectMultiple,
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -182,19 +196,31 @@ class SpecialistTeacherForm(StyledModelForm):
         teacher.es_especialista = True
         if commit:
             teacher.save()
+            self.save_m2m()
         return teacher
 
 
 class AttendanceMarkingForm(forms.Form):
+    grade = forms.ChoiceField(
+        choices=(),
+        label="Grado",
+        widget=forms.Select(
+            attrs={"class": "form-input", "onchange": "this.form.submit()"}
+        ),
+    )
     section = forms.ModelChoiceField(
-        queryset=Section.objects.all(),
+        queryset=Section.objects.none(),
         label="Sección",
         widget=forms.Select(attrs={"class": "form-input"}),
     )
     date = forms.DateField(
         label="Fecha",
         initial=timezone.localdate,
-        widget=forms.DateInput(attrs={"type": "date", "class": "form-input"}),
+        disabled=True,
+        widget=forms.DateInput(
+            format="%Y-%m-%d",
+            attrs={"type": "date", "class": "form-input"},
+        ),
     )
     present_students = forms.ModelMultipleChoiceField(
         queryset=Student.objects.none(),
@@ -205,6 +231,21 @@ class AttendanceMarkingForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        grades = list(
+            Section.objects.order_by("grado").values_list("grado", flat=True).distinct()
+        )
+        self.fields["grade"].choices = [
+            ("", "Selecciona un grado"),
+            *((grade, grade) for grade in grades),
+        ]
+        selected_grade = self.data.get("grade") if self.is_bound else self.initial.get("grade")
+        if selected_grade in grades:
+            self.fields["section"].queryset = Section.objects.filter(grado=selected_grade)
+            self.fields["section"].empty_label = "Selecciona una sección"
+        else:
+            self.fields["section"].disabled = True
+            self.fields["section"].empty_label = "Selecciona primero un grado"
+
         section_id = self.data.get("section") if self.is_bound else self.initial.get("section")
         if section_id:
             try:

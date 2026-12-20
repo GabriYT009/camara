@@ -11,6 +11,12 @@
     <span class="period-badge">Periodo actual · {{ month_label }} {{ month_year }}</span>
   </section>
 
+  <section class="quick-links" aria-label="Acciones rápidas">
+    <a class="primary-button" href="{% url 'dashboard:student_create' %}">Registrar alumno</a>
+    <a class="secondary-button" href="{% url 'dashboard:section_create' %}">Crear sección</a>
+    <a class="secondary-button" href="{% url 'dashboard:attendance' %}">Tomar asistencia</a>
+  </section>
+
   <section class="metric-grid" aria-label="Indicadores escolares">
     <article class="metric-card">
       <div class="metric-label">Alumnos activos <span>♙</span></div>
@@ -112,9 +118,4 @@
     </div>
   </section>
 
-  <section class="quick-links" aria-label="Acciones rápidas">
-    <a class="primary-button" href="{% url 'dashboard:student_create' %}">Registrar alumno</a>
-    <a class="secondary-button" href="{% url 'dashboard:section_create' %}">Crear sección</a>
-    <a class="secondary-button" href="{% url 'dashboard:attendance' %}">Tomar asistencia</a>
-  </section>
 {% endblock %}

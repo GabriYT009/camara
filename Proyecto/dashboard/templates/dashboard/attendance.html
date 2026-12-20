@@ -7,9 +7,13 @@
   </section>
   <section class="panel content-panel form-panel">
     <form method="get" class="selection-form">
+      <label for="id_grade">Grado</label>
+      {{ form.grade }}
+      {{ form.grade.errors }}
       <label for="id_section">Sección</label>
       {{ form.section }}
       {{ form.section.errors }}
+      {% if not form.grade.value %}<small>Selecciona un grado para ver las secciones disponibles.</small>{% endif %}
       <label for="id_date">Fecha</label>
       {{ form.date }}
       {{ form.date.errors }}
@@ -31,8 +35,8 @@
       </div>
       <form method="post">
         {% csrf_token %}
+        <input type="hidden" name="grade" value="{{ selected_section.grado }}">
         <input type="hidden" name="section" value="{{ selected_section.pk }}">
-        <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
         {{ form.present_students.errors }}
         {{ form.non_field_errors }}
         <div class="attendance-list">
