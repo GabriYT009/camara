@@ -9,7 +9,6 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateparse import parse_date
 
 from .forms import (
     AttendanceMarkingForm,
@@ -318,6 +317,7 @@ def section_form(request, pk=None):
 @staff_member_required(login_url="login")
 def attendance(request):
     selected_section = None
+    selected_grade = None
     selected_date = timezone.localdate()
     show_attendance_form = False
 
@@ -325,7 +325,7 @@ def attendance(request):
         form = AttendanceMarkingForm(request.POST)
         if form.is_valid():
             selected_section = form.cleaned_data["section"]
-            selected_date = form.cleaned_data["date"]
+            selected_grade = form.cleaned_data["grade"]
             present_students = {
                 student.pk for student in form.cleaned_data["present_students"]
             }
@@ -342,25 +342,28 @@ def attendance(request):
                     )
             messages.success(request, "La asistencia se guardó correctamente.")
             return redirect(
-                f"{reverse('dashboard:attendance')}?section={selected_section.pk}"
-                f"&date={selected_date.isoformat()}"
+                f"{reverse('dashboard:attendance')}?grade={selected_grade}"
+                f"&section={selected_section.pk}"
             )
+        selected_grade = form.cleaned_data.get("grade")
         selected_section = form.cleaned_data.get("section")
-        selected_date = form.cleaned_data.get("date", selected_date)
         show_attendance_form = bool(selected_section) and "date" in form.cleaned_data
     else:
+        grade_value = request.GET.get("grade")
         section_id = request.GET.get("section")
-        date_value = request.GET.get("date")
         if section_id:
-            selected_section = get_object_or_404(Section, pk=section_id)
-        if date_value:
-            parsed_date = parse_date(date_value)
-            if parsed_date is None:
-                messages.error(request, "La fecha indicada no es válida.")
-            else:
-                selected_date = parsed_date
+            section = get_object_or_404(Section, pk=section_id)
+            if not grade_value or grade_value == section.grado:
+                selected_section = section
+                selected_grade = section.grado
+            elif Section.objects.filter(grado=grade_value).exists():
+                selected_grade = grade_value
+        elif grade_value and Section.objects.filter(grado=grade_value).exists():
+            selected_grade = grade_value
 
         initial = {"date": selected_date}
+        if selected_grade:
+            initial["grade"] = selected_grade
         if selected_section:
             initial["section"] = selected_section.pk
             initial["present_students"] = AttendanceRecord.objects.filter(

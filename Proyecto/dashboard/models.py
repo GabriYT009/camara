@@ -35,6 +35,12 @@ class Teacher(models.Model):
     estado = models.BooleanField("activo", default=True)
     es_especialista = models.BooleanField("especialista", default=False)
     especialidad = models.CharField("especialidad", max_length=90, blank=True)
+    secciones_especialista = models.ManyToManyField(
+        "Section",
+        verbose_name="secciones asignadas",
+        related_name="docentes_especialistas",
+        blank=True,
+    )
 
     class Meta:
         db_table = "docente"
